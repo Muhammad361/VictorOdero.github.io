@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Woodberry — Design 2</title>
+  <meta name="description" content="Handcrafted mahogany furniture for living rooms, dining rooms and bedrooms. Showroom at Kilimani Mall, Tigoni Rd, Nairobi.">
+  <meta name="theme-color" content="#15120f">
+  <link rel="icon" href="assets/img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/d2.css">
+</head>
+<body data-page="home" class="d2">
+<script src="assets/js/layout.js"></script>
+
+<main>
+  <!-- 1. Film hero: rooms pan and cross-fade; frame shrinks into a card on scroll -->
+  <section class="film" aria-label="Woodberry rooms">
+    <div class="film__frame" data-film-frame>
+      <div class="film__reel">
+        <figure class="film__shot is-on" data-pan="right"><img src="assets/img/hero-dining.webp" alt="Mahogany dining set" fetchpriority="high"></figure>
+        <figure class="film__shot" data-pan="left"><img src="assets/img/hero-living.webp" alt="Carved wood living room set"></figure>
+        <figure class="film__shot" data-pan="up"><img src="assets/img/hero-bedroom.webp" alt="Mahogany bedroom suite"></figure>
+        <figure class="film__shot" data-pan="zoom"><img src="assets/img/hero-lounge.webp" alt="Sage chaise lounge and sideboard"></figure>
+      </div>
+      <div class="film__shade"></div>
+      <div class="film__content wrap">
+        <p class="kicker" data-film-kicker>Dining Room</p>
+        <h1 class="film__title" data-split>Handcrafted mahogany, made for generations.</h1>
+        <div class="film__row">
+          <p class="film__lead">Living, dining and bedroom furniture designed to bring people together. Visit our showroom at Kilimani Mall.</p>
+          <div class="film__cta">
+            <a href="#rooms" class="btn2 btn2--light">Explore collections</a>
+            <a href="shop.html" class="btn2 btn2--line">Shop all</a>
+          </div>
+        </div>
+      </div>
+      <div class="film__hud wrap">
+        <div class="film__bars" data-film-bars></div>
+        <span class="film__count"><b data-film-index>01</b> / 04</span>
+        <span class="film__scroll">Scroll</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Big moving text -->
+  <section class="ticker" aria-hidden="true">
+    <div class="ticker__row" data-ticker="1"><span>Living Room</span><i></i><span>Dining Room</span><i></i><span>Bedroom</span><i></i><span>Handcrafted Mahogany</span><i></i></div>
+    <div class="ticker__row ticker__row--alt" data-ticker="-1"><span>Built to last</span><i></i><span>Free delivery</span><i></i><span>10-year warranty</span><i></i><span>Kilimani Mall</span><i></i></div>
+  </section>
+
+  <!-- 3. Statement that lights up word by word + figures -->
+  <section class="statement wrap">
+    <p class="kicker kicker--dark">About Woodberry</p>
+    <p class="statement__text" data-words>Since 2020, Woodberry has furnished homes with handcrafted mahogany pieces — designed to bring people together, and built to last for generations.</p>
+    <div class="figures">
+      <div><strong data-count="2020" data-from="1990">2020</strong><span>Design for living since</span></div>
+      <div><strong data-count="35">35</strong><span>Signature pieces</span></div>
+      <div><strong data-count="10">10</strong><span>Year warranty</span></div>
+      <div><strong data-count="3">3</strong><span>Room collections</span></div>
+    </div>
+  </section>
+
+  <!-- 4. Sideways gallery of rooms (pinned horizontal scroll) -->
+  <section class="hscroll" id="rooms" data-hscroll>
+    <div class="hscroll__sticky">
+      <div class="hscroll__head wrap">
+        <div><p class="kicker kicker--dark">Collections</p><h2 class="h2">Shop by room</h2></div>
+        <p class="hscroll__hint">Scroll to explore <span class="hscroll__progress"><i data-hprogress></i></span></p>
+      </div>
+      <div class="hscroll__track" data-htrack>
+        <a class="panel" href="shop.html?room=Living"><img src="assets/img/hero-living.webp" alt="" loading="lazy"><div class="panel__body"><span class="panel__n">01</span><h3>Living Room</h3><p data-room-count="Living"></p><span class="panel__go">Shop living <svg><use href="#i-arrow"/></svg></span></div></a>
+        <a class="panel" href="shop.html?room=Dining"><img src="assets/img/hero-dining.webp" alt="" loading="lazy"><div class="panel__body"><span class="panel__n">02</span><h3>Dining Room</h3><p data-room-count="Dining"></p><span class="panel__go">Shop dining <svg><use href="#i-arrow"/></svg></span></div></a>
+        <a class="panel" href="shop.html?room=Bedroom"><img src="assets/img/hero-bedroom.webp" alt="" loading="lazy"><div class="panel__body"><span class="panel__n">03</span><h3>Bedroom</h3><p data-room-count="Bedroom"></p><span class="panel__go">Shop bedroom <svg><use href="#i-arrow"/></svg></span></div></a>
+        <a class="panel" href="shop.html"><img src="assets/img/hero-lounge.webp" alt="" loading="lazy"><div class="panel__body"><span class="panel__n">04</span><h3>The Home Collection</h3><p>Consoles, chaise lounges and statement storage</p><span class="panel__go">Shop all <svg><use href="#i-arrow"/></svg></span></div></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Spotlight: pinned, product changes as you scroll -->
+  <section class="spot2" data-spot>
+    <div class="spot2__sticky">
+      <div class="spot2__grid wrap">
+        <div class="spot2__copy">
+          <p class="kicker kicker--dark">Signature pieces</p>
+          <div class="spot2__index"><b data-spot-n>01</b><span>/ 04</span></div>
+          <h2 class="h2" data-spot-name></h2>
+          <p class="spot2__type" data-spot-type></p>
+          <p class="spot2__desc" data-spot-desc></p>
+          <div data-spot-price></div>
+          <div class="spot2__cta"><button class="btn2 btn2--dark" data-spot-quick>View details</button><button class="btn2 btn2--ghost" data-spot-add>Add to cart</button></div>
+        </div>
+        <div class="spot2__stage">
+          <div class="spot2__disc"></div>
+          <div class="spot2__imgs" data-spot-imgs></div>
+        </div>
+        <ol class="spot2__dots" data-spot-dots></ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Sale band -->
+  <section class="sale2">
+    <div class="wrap sale2__grid">
+      <div>
+        <p class="kicker">Spring Sale</p>
+        <h2 class="sale2__big">Up to <span data-count="40">40</span>% off</h2>
+        <p class="sale2__lead">Timeless mahogany. Unmatched craftsmanship. Selected furniture, décor and more.</p>
+        <a href="shop.html?type=On%20sale" class="btn2 btn2--light">Shop the sale</a>
+      </div>
+      <div class="sale2__deals" data-deals2></div>
+    </div>
+  </section>
+
+  <!-- 7. Featured products with tabs -->
+  <section class="picks2 wrap">
+    <div class="sechead">
+      <div><p class="kicker kicker--dark">New in</p><h2 class="h2">Featured furniture</h2></div>
+      <div class="seg" role="tablist" data-picks-tabs>
+        <button role="tab" class="is-on" data-r="All">All</button><button role="tab" data-r="Living">Living</button><button role="tab" data-r="Dining">Dining</button><button role="tab" data-r="Bedroom">Bedroom</button>
+      </div>
+    </div>
+    <div class="grid" data-picks></div>
+    <div class="picks2__more"><a href="shop.html" class="btn2 btn2--dark">View all 35 pieces</a></div>
+  </section>
+
+  <!-- 8. Brands with image reveals -->
+  <section class="brands2" id="brands">
+    <div class="wrap">
+      <div class="sechead"><div><p class="kicker kicker--dark">Featured brands</p><h2 class="h2">Working with recognized makers</h2></div></div>
+      <div class="brands2__grid">
+        <a class="brand2" href="shop.html?room=Dining"><div class="brand2__img" data-clip><img src="assets/img/brands/arhause.webp" alt="Carved mahogany dining chair" loading="lazy"></div><h3>Arhause</h3><p>Premium dining chairs crafted for elegance and comfort.</p></a>
+        <a class="brand2" href="shop.html"><div class="brand2__img" data-clip><img src="assets/img/brands/josepe-casa.webp" alt="Artisan carving mahogany" loading="lazy"></div><h3>Josepe Casa</h3><p>Meticulously handcrafted mahogany furniture designed to last for generations.</p></a>
+        <a class="brand2" href="shop.html?room=Living"><div class="brand2__img" data-clip><img src="assets/img/brands/la-casa-mia.webp" alt="Turned wooden vase and bowl" loading="lazy"></div><h3>La Casa Mia</h3><p>Elegant home accessories that complement your space.</p></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Showroom: image opens up as you scroll -->
+  <section class="show2" id="showroom">
+    <div class="show2__media" data-expand><img src="assets/img/showroom.webp" alt="The Woodberry showroom at Kilimani Mall" loading="lazy"></div>
+    <div class="wrap show2__grid">
+      <div><p class="kicker kicker--dark">Visit us</p><h2 class="h2">The Kilimani showroom</h2><p class="show2__lead">See, touch and sit on every piece before you buy. Our team will help you plan a room, choose fabrics and arrange delivery.</p></div>
+      <ul class="show2__info">
+        <li><span>Address</span>Kilimani Mall, Tigoni Rd — Ground Floor, Nairobi</li>
+        <li><span>Hours</span>Monday – Saturday: 9am – 7pm<br>Sunday: 10am – 3pm</li>
+        <li><span>Phone</span><a href="tel:+254701000900">+254 701 000 900</a></li>
+        <li class="show2__cta"><a class="btn2 btn2--dark" href="https://maps.google.com/?q=Kilimani+Mall+Tigoni+Road+Nairobi" target="_blank" rel="noopener">Get directions</a><a class="btn2 btn2--ghost" href="https://wa.me/254701000900?text=Hello%20Woodberry%2C%20I%27d%20like%20to%20book%20a%20showroom%20visit." target="_blank" rel="noopener">Book a visit</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 10. Promise row -->
+  <section class="promise2 wrap">
+    <div><svg><use href="#i-truck"/></svg><h3>Fast &amp; free delivery</h3><p>Enjoy free delivery on all orders. Your pieces arrive safely and on time.</p></div>
+    <div><svg><use href="#i-shield"/></svg><h3>10-year warranty</h3><p>Built to last, with a 10-year warranty for your peace of mind.</p></div>
+    <div><svg><use href="#i-leaf"/></svg><h3>Premium materials</h3><p>Sourced from the finest materials for elegance and durability.</p></div>
+    <div><svg><use href="#i-hands"/></svg><h3>Expert craftsmanship</h3><p>Meticulously handcrafted by skilled artisans.</p></div>
+  </section>
+
+  <!-- 11. Stories -->
+  <section class="stories2 wrap" id="stories">
+    <div class="sechead"><div><p class="kicker kicker--dark">Fresh on stories</p><h2 class="h2">Ideas for a home you love</h2></div></div>
+    <div class="stories2__grid">
+      <a class="story2" href="https://woodberrylimited.com/a-guide-to-organic-modern-bedrooms/" target="_blank" rel="noopener"><div class="story2__img" data-clip><img src="assets/img/stories/organic-modern-bedrooms.webp" alt="" loading="lazy"></div><span>Decor tips</span><h3>A Guide to Organic Modern Bedrooms</h3></a>
+      <a class="story2" href="https://woodberrylimited.com/the-best-ways-to-arrange-your-living-room-layout/" target="_blank" rel="noopener"><div class="story2__img" data-clip><img src="assets/img/stories/living-room-layout.webp" alt="" loading="lazy"></div><span>Decor tips</span><h3>The Best Ways to Arrange Your Living Room Layout</h3></a>
+      <a class="story2" href="https://woodberrylimited.com/a-guide-to-wood-table-decoration/" target="_blank" rel="noopener"><div class="story2__img" data-clip><img src="assets/img/stories/wood-table-decoration.webp" alt="" loading="lazy"></div><span>Interior design</span><h3>A Guide to Wood Table Decoration</h3></a>
+    </div>
+  </section>
+
+  <!-- 12. Closing CTA with giant moving text -->
+  <section class="cta2" id="contact">
+    <div class="cta2__ticker" aria-hidden="true"><div data-ticker="1"><span>Visit the showroom</span><i></i><span>Kilimani Mall</span><i></i><span>Visit the showroom</span><i></i><span>Kilimani Mall</span><i></i></div></div>
+    <div class="wrap cta2__grid">
+      <div><h2 class="h2">Stay up to date with the latest trends</h2><p>New arrivals, private sales and an extra 10% off your first purchase.</p></div>
+      <form class="news2" data-newsletter>
+        <label class="sr-only" for="news-email">Email address</label>
+        <input id="news-email" type="email" placeholder="Your email address" required>
+        <button class="btn2 btn2--light" type="submit">Subscribe</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="assets/js/products.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/motion.js"></script>
+</body>
+</html>
