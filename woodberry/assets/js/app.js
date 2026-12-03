@@ -1,12 +1,16 @@
-/* Woodberry Limited — interactions (no dependencies) */
+/* Woodberry Limited — interactions (no dependencies).
+   Shared on every page; each block only runs if its markup exists. */
 (() => {
   'use strict';
+
+  if (window.WBLayout) window.WBLayout.end();
 
   const PRODUCTS = window.WOODBERRY_PRODUCTS || [];
   const WHATSAPP = '254701000900';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const byId = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
+  const byName = Object.fromEntries(PRODUCTS.map(p => [p.name, p]));
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const fmt = n => 'KSh ' + n.toLocaleString('en-KE');
@@ -18,6 +22,7 @@
     return `<span class="price">${fmt(p.price)}</span>`;
   };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ROOM_LABEL = { Living: 'Living Room', Dining: 'Dining Room', Bedroom: 'Bedroom', All: 'All furniture' };
 
   /* ---------- storage ---------- */
   const store = {
@@ -54,9 +59,8 @@
 
   /* ---------- header ---------- */
   const header = $('.header');
-  const onScroll = () => header.classList.toggle('is-scrolled', scrollY > 40);
+  const onScroll = () => header && header.classList.toggle('is-scrolled', scrollY > 40);
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
-  $('[data-year]').textContent = new Date().getFullYear();
 
   /* ---------- hero slider ---------- */
   const heroCopy = [
@@ -65,37 +69,34 @@
     { title: 'Bedrooms crafted for restful nights', text: 'Panel beds, poster beds, chests and nightstands in solid hardwood, built to last for generations.', room: 'Bedroom' },
     { title: 'Pieces that turn your house into a home', text: 'Thoughtfully selected pieces that blend beauty, quality and timeless style.', room: 'All' }
   ];
-  (function hero() {
-    const root = $('.hero'), slides = $$('.hero__slide'), dotsWrap = $('.hero__dots');
+  const heroRoot = $('.hero');
+  if (heroRoot) {
+    const root = heroRoot, slides = $$('.hero__slide'), dotsWrap = $('.hero__dots');
     const title = $('[data-hero-title]'), text = $('[data-hero-text]'), idx = $('[data-hero-index]'), cta = $('[data-hero-cta]');
     const MS = 6500; root.style.setProperty('--hero-ms', MS + 'ms');
-    let cur = 0, timer;
+    let cur = 0, timer, first = true;
     const dots = slides.map((_, i) => {
       const d = document.createElement('button');
       d.className = 'hero__dot'; d.setAttribute('role', 'tab'); d.setAttribute('aria-label', 'Slide ' + (i + 1));
       d.addEventListener('click', () => go(i)); dotsWrap.append(d); return d;
     });
-    function go(n) {
+    const go = n => {
       n = (n + slides.length) % slides.length;
       slides[cur].classList.remove('is-active');
       slides[n].classList.add('is-active');
-      // lazy images: ensure next one is loading
       const nxt = slides[(n + 1) % slides.length].querySelector('img'); if (nxt) nxt.loading = 'eager';
       dots.forEach((d, i) => { d.classList.toggle('is-active', i === n); d.classList.toggle('is-done', i < n); d.setAttribute('aria-selected', i === n); });
-      // restart progress animation
       const ad = dots[n]; ad.classList.remove('is-active'); void ad.offsetWidth; ad.classList.add('is-active');
-      if (n !== cur || !title.dataset.init) {
-        root.classList.add('is-swapping');
-        setTimeout(() => {
-          title.textContent = heroCopy[n].title; text.textContent = heroCopy[n].text;
-          cta.dataset.roomLink = heroCopy[n].room; root.classList.remove('is-swapping');
-        }, title.dataset.init ? 450 : 0);
-        title.dataset.init = 1;
-      }
+      const apply = () => {
+        title.textContent = heroCopy[n].title; text.textContent = heroCopy[n].text;
+        cta.href = heroCopy[n].room === 'All' ? 'shop.html' : 'shop.html?room=' + heroCopy[n].room;
+        root.classList.remove('is-swapping');
+      };
+      if (first) { apply(); first = false; } else { root.classList.add('is-swapping'); setTimeout(apply, 450); }
       idx.textContent = String(n + 1).padStart(2, '0');
       cur = n; schedule();
-    }
-    function schedule() { clearTimeout(timer); if (!reduceMotion && !root.classList.contains('is-paused')) timer = setTimeout(() => go(cur + 1), MS); }
+    };
+    const schedule = () => { clearTimeout(timer); if (!reduceMotion && !root.classList.contains('is-paused')) timer = setTimeout(() => go(cur + 1), MS); };
     root.addEventListener('mouseenter', () => { root.classList.add('is-paused'); clearTimeout(timer); });
     root.addEventListener('mouseleave', () => { root.classList.remove('is-paused'); schedule(); });
     let x0 = null;
@@ -103,61 +104,132 @@
     root.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) go(cur + (dx < 0 ? 1 : -1)); x0 = null; });
     document.addEventListener('visibilitychange', () => document.hidden ? clearTimeout(timer) : schedule());
     go(0);
-  })();
+  }
 
-  /* ---------- room counts ---------- */
-  $$('[data-room-count]').forEach(el => { const n = PRODUCTS.filter(p => p.room === el.dataset.roomCount).length; el.textContent = n + ' pieces'; });
-
-  /* ---------- featured carousel ---------- */
-  const featuredNames = ['Oxford Luxury Loveseat', 'Kensington Heritage Lounge Chair', 'Regency Dining Set 10-piece dining set', 'Cambridge Heritage Panel Bed', 'Serving Trolley', 'Aurelia Console', 'Grand Panel Bed', 'Regal Tufted Lounge Chair', 'Cambridge Heritage 5-Drawer Chest', 'Victoria Royale Chaise Lounge'];
-  const featured = featuredNames.map(n => PRODUCTS.find(p => p.name === n)).filter(Boolean);
-  const carousel = $('[data-carousel]');
-  carousel.innerHTML = featured.map((p, i) => card(p, i)).join('');
-  const ctrl = $$('[data-scroll]');
-  const updCtrl = () => { ctrl[0].disabled = carousel.scrollLeft < 8; ctrl[1].disabled = carousel.scrollLeft + carousel.clientWidth > carousel.scrollWidth - 8; };
-  ctrl.forEach(b => b.addEventListener('click', () => carousel.scrollBy({ left: +b.dataset.scroll * carousel.clientWidth * .9 })));
-  carousel.addEventListener('scroll', updCtrl, { passive: true }); addEventListener('resize', updCtrl); updCtrl();
+  /* ---------- collections: shop the look ---------- */
+  // Hotspot positions are % of the photo (left, top). Products are matched by name.
+  const LOOKS = [
+    { key: 'Living', tab: 'Living Room', title: 'Living Room Collection', img: 'assets/img/hero-living.webp',
+      text: 'Tufted loveseats, carved armchairs and solid hardwood tables — a living room made for long evenings and good company.',
+      spots: [['Oxford Luxury Loveseat', 46, 48], ['Regal Heritage Coffee Table', 46, 74], ['Kensington Heritage Lounge Chair', 90, 58], ['Victorian Heritage Armchair', 8, 62]],
+      picks: ['Oxford Luxury Loveseat', 'Kensington Heritage Lounge Chair', 'Regal Heritage Coffee Table', 'Windsor Royale 2-Seater Sofa'] },
+    { key: 'Dining', tab: 'Dining Room', title: 'Dining Room Collection', img: 'assets/img/hero-dining.webp',
+      text: 'Carved mahogany tables and upholstered chairs for every gathering, from intimate dinners to family celebrations.',
+      spots: [['Regency Dining Set 10-piece dining set', 50, 58], ['Serving Trolley', 9, 60], ['Heritage Sideboard', 85, 50]],
+      picks: ['Regency Dining Set 10-piece dining set', 'Kingston Heritage 8-Seater Dining Set', 'Serving Trolley', 'King Heritage chair'] },
+    { key: 'Bedroom', tab: 'Bedroom', title: 'Bedroom Collection', img: 'assets/img/hero-bedroom.webp',
+      text: 'Panel beds, generous chests and matching nightstands in rich walnut finishes, built for restful nights.',
+      spots: [['Grand Panel Bed', 42, 66], ['Cambridge Heritage 5-Drawer Chest', 60, 44], ['Cambridge Heritage 2-Drawer Bedside Cabinet', 6, 64], ['Regal Tufted Lounge Chair', 87, 70]],
+      picks: ['Grand Panel Bed', 'Cambridge Heritage 2-Drawer Bedside Cabinet', 'Cambridge Heritage 5-Drawer Chest', 'Regal Tufted Lounge Chair'] },
+    { key: 'All', tab: 'The Home Collection', title: 'The Home Collection', img: 'assets/img/hero-lounge.webp',
+      text: 'Statement pieces that bring character to any room — sculptural consoles, chaise lounges and heritage storage.',
+      spots: [['Victoria Royale Chaise Lounge', 52, 56], ['Heritage Sideboard', 10, 52], ['Heritage End Table', 86, 64]],
+      picks: ['Victoria Royale Chaise Lounge', 'Aurelia Console', 'Heritage Sideboard', 'Heritage End Table'] }
+  ];
+  const lookEl = $('[data-look]'), lookTabs = $('[data-col-tabs]');
+  if (lookEl && lookTabs) {
+    lookTabs.innerHTML = LOOKS.map((l, i) => `<button role="tab" class="tab ${i ? '' : 'is-active'}" data-look-tab="${i}" aria-selected="${!i}">${l.tab}</button>`).join('');
+    const renderLook = i => {
+      const l = LOOKS[i];
+      const count = l.key === 'All' ? PRODUCTS.length : PRODUCTS.filter(p => p.room === l.key).length;
+      const spots = l.spots.map(([n, x, y], k) => { const p = byName[n]; if (!p) return ''; return `
+        <button class="spot" style="left:${x}%;top:${y}%;--d:${k * 120}ms" data-quick-open="${p.id}" aria-label="${esc(p.name)}">
+          <span class="spot__dot"></span>
+          <span class="spot__tip ${x > 60 ? 'spot__tip--left' : ''}"><img src="${p.images[0]}" alt=""><span><b>${esc(p.name)}</b>${priceHTML(p)}</span></span>
+        </button>`; }).join('');
+      const picks = l.picks.map(n => byName[n]).filter(Boolean).map(p => `
+        <button class="pick" data-quick-open="${p.id}">
+          <img src="${p.images[0]}" alt="" loading="lazy">
+          <span><span class="pick__type">${esc(p.type)}</span><b>${esc(p.name)}</b>${priceHTML(p)}</span>
+          <svg><use href="#i-arrow"/></svg>
+        </button>`).join('');
+      lookEl.innerHTML = `
+        <div class="look__scene"><img src="${l.img}" alt="${esc(l.title)} styled by Woodberry">${spots}</div>
+        <div class="look__side">
+          <h3>${l.title}</h3>
+          <p class="look__by">by Woodberry</p>
+          <p class="look__text">${l.text}</p>
+          <div class="look__picks">${picks}</div>
+          <a class="btn btn--dark" href="${l.key === 'All' ? 'shop.html' : 'shop.html?room=' + l.key}">View all ${count} pieces <svg><use href="#i-arrow"/></svg></a>
+        </div>`;
+      lookEl.classList.remove('is-swap'); void lookEl.offsetWidth; lookEl.classList.add('is-swap');
+      $$('[data-look-tab]', lookTabs).forEach((t, k) => { t.classList.toggle('is-active', k === i); t.setAttribute('aria-selected', k === i); });
+    };
+    lookTabs.addEventListener('click', e => { const t = e.target.closest('[data-look-tab]'); if (t) renderLook(+t.dataset.lookTab); });
+    renderLook(0);
+  }
 
   /* ---------- sale deals ---------- */
-  const deals = PRODUCTS.filter(isSale);
-  $('[data-deals]').innerHTML = deals.map(p => `
-    <button class="deal" data-quick-open="${p.id}">
-      <img src="${p.images[0]}" alt="" loading="lazy">
-      <span><span class="deal__name">${esc(p.name)}</span>${priceHTML(p)}</span>
-      <svg><use href="#i-arrow"/></svg>
-    </button>`).join('');
-  const aurelia = PRODUCTS.find(p => p.name === 'Aurelia Console');
-  if (aurelia && isSale(aurelia)) $('.sale__tag').textContent = '−' + pct(aurelia) + '%';
-  $('[data-sale-link]').addEventListener('click', () => { state.room = 'All'; state.type = 'On sale'; renderShop(); });
+  const dealsEl = $('[data-deals]');
+  if (dealsEl) {
+    dealsEl.innerHTML = PRODUCTS.filter(isSale).map(p => `
+      <button class="deal" data-quick-open="${p.id}">
+        <img src="${p.images[0]}" alt="" loading="lazy">
+        <span><span class="deal__name">${esc(p.name)}</span>${priceHTML(p)}</span>
+        <svg><use href="#i-arrow"/></svg>
+      </button>`).join('');
+    const aurelia = byName['Aurelia Console'], tag = $('.sale__tag');
+    if (tag && aurelia && isSale(aurelia)) tag.textContent = '−' + pct(aurelia) + '%';
+  }
 
   /* ---------- shop ---------- */
-  const state = { room: 'All', type: 'All', sort: 'featured' };
-  const grid = $('[data-grid]'), chipsEl = $('[data-chips]'), results = $('[data-results]');
-  const typeOrder = ['Sofas', 'Chairs', 'Tables', 'Storage', 'Dining Sets', 'Dining Chairs', 'Serving', 'Beds', 'Bedside & Chests'];
-
-  function renderShop() {
-    const inRoom = PRODUCTS.filter(p => state.room === 'All' || p.room === state.room);
-    const types = typeOrder.filter(t => inRoom.some(p => p.type === t));
-    if (state.type !== 'All' && state.type !== 'On sale' && !types.includes(state.type)) state.type = 'All';
-    const saleCount = inRoom.filter(isSale).length;
-    chipsEl.innerHTML = [['All', inRoom.length], ...types.map(t => [t, inRoom.filter(p => p.type === t).length]), ...(saleCount ? [['On sale', saleCount]] : [])]
-      .map(([t, n]) => `<button class="chip ${state.type === t ? 'is-active' : ''}" data-type="${t}" aria-pressed="${state.type === t}">${t} <span>${n}</span></button>`).join('');
-    let list = inRoom.filter(p => state.type === 'All' || (state.type === 'On sale' ? isSale(p) : p.type === state.type));
-    if (state.sort === 'az') list = [...list].sort((a, b) => a.name.localeCompare(b.name));
-    if (state.sort === 'za') list = [...list].sort((a, b) => b.name.localeCompare(a.name));
-    if (state.sort === 'price') list = [...list].sort((a, b) => (b.price > 0) - (a.price > 0) || a.price - b.price);
-    results.textContent = `Showing ${list.length} of ${PRODUCTS.length} pieces`;
-    grid.innerHTML = list.length ? list.map((p, i) => card(p, Math.min(i, 12))).join('') : '<p class="empty">No pieces match this filter yet.</p>';
-    $$('.tab').forEach(t => { const on = t.dataset.room === state.room; t.classList.toggle('is-active', on); t.setAttribute('aria-selected', on); });
+  const grid = $('[data-grid]');
+  if (grid) {
+    const qs = new URLSearchParams(location.search);
+    const state = { room: ROOM_LABEL[qs.get('room')] ? qs.get('room') : 'All', type: qs.get('type') || 'All', sort: 'featured' };
+    const chipsEl = $('[data-chips]'), results = $('[data-results]');
+    const typeOrder = ['Sofas', 'Chairs', 'Tables', 'Storage', 'Dining Sets', 'Dining Chairs', 'Serving', 'Beds', 'Bedside & Chests'];
+    const heads = {
+      All: ['The Woodberry shop', 'Thoughtfully selected pieces that blend beauty, quality and timeless style.', 'assets/img/curated.webp'],
+      Living: ['Living Room Collection', 'Sofas, armchairs, tables and storage — handcrafted in solid hardwood.', 'assets/img/hero-living.webp'],
+      Dining: ['Dining Room Collection', 'Dining sets, chairs and serving pieces for every gathering.', 'assets/img/hero-dining.webp'],
+      Bedroom: ['Bedroom Collection', 'Beds, chests and nightstands built for restful nights.', 'assets/img/hero-bedroom.webp']
+    };
+    const render = (push) => {
+      const inRoom = PRODUCTS.filter(p => state.room === 'All' || p.room === state.room);
+      const types = typeOrder.filter(t => inRoom.some(p => p.type === t));
+      if (state.type !== 'All' && state.type !== 'On sale' && !types.includes(state.type)) state.type = 'All';
+      const saleCount = inRoom.filter(isSale).length;
+      if (state.type === 'On sale' && !saleCount) state.type = 'All';
+      chipsEl.innerHTML = [['All', inRoom.length], ...types.map(t => [t, inRoom.filter(p => p.type === t).length]), ...(saleCount ? [['On sale', saleCount]] : [])]
+        .map(([t, n]) => `<button class="chip ${state.type === t ? 'is-active' : ''}" data-type="${t}" aria-pressed="${state.type === t}">${t} <span>${n}</span></button>`).join('');
+      let list = inRoom.filter(p => state.type === 'All' || (state.type === 'On sale' ? isSale(p) : p.type === state.type));
+      if (state.sort === 'az') list = [...list].sort((a, b) => a.name.localeCompare(b.name));
+      if (state.sort === 'za') list = [...list].sort((a, b) => b.name.localeCompare(a.name));
+      if (state.sort === 'price') list = [...list].sort((a, b) => (b.price > 0) - (a.price > 0) || a.price - b.price);
+      results.textContent = `Showing ${list.length} of ${inRoom.length} pieces`;
+      grid.innerHTML = list.length ? list.map((p, i) => card(p, Math.min(i, 12))).join('') : '<p class="empty">No pieces match this filter yet.</p>';
+      $$('.tab[data-room]').forEach(t => { const on = t.dataset.room === state.room; t.classList.toggle('is-active', on); t.setAttribute('aria-selected', on); });
+      const [h, sub, img] = state.type === 'On sale' && state.room === 'All' ? ['Spring Sale', 'Up to 40% off selected mahogany pieces.', 'assets/img/hero-lounge.webp'] : heads[state.room];
+      $('[data-shop-title]').textContent = h; $('[data-shop-sub]').textContent = sub;
+      const pimg = $('[data-pagehead-img]'); if (pimg && !pimg.src.endsWith(img)) pimg.src = img;
+      $('[data-crumb]').innerHTML = state.room !== 'All' ? `<span>/</span>${ROOM_LABEL[state.room]}` : '';
+      document.title = `${h} — Woodberry Limited`;
+      $$('.nav a, .drawer__nav a').forEach(a => {
+        const u = new URL(a.href, location.href);
+        const cur = u.pathname.endsWith('shop.html') && (u.searchParams.get('room') || 'All') === state.room && !u.hash;
+        a.classList.toggle('is-current', cur); cur ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+      });
+      if (push) {
+        const q = new URLSearchParams();
+        if (state.room !== 'All') q.set('room', state.room);
+        if (state.type !== 'All') q.set('type', state.type);
+        history.replaceState(null, '', 'shop.html' + (q.toString() ? '?' + q : ''));
+      }
+    };
+    $$('.tab[data-room]').forEach(t => t.addEventListener('click', () => { state.room = t.dataset.room; state.type = 'All'; render(true); }));
+    chipsEl.addEventListener('click', e => { const c = e.target.closest('[data-type]'); if (c) { state.type = c.dataset.type; render(true); } });
+    $('[data-sort]').addEventListener('change', e => { state.sort = e.target.value; render(); });
+    // nav links to other rooms: filter in place instead of reloading
+    document.addEventListener('click', e => {
+      const a = e.target.closest('a[href^="shop.html"]'); if (!a || e.metaKey || e.ctrlKey) return;
+      const u = new URL(a.href, location.href); e.preventDefault();
+      state.room = u.searchParams.get('room') || 'All'; state.type = u.searchParams.get('type') || 'All';
+      if (openEl) close(true);
+      render(true); scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
+    render();
   }
-  $$('.tab').forEach(t => t.addEventListener('click', () => { state.room = t.dataset.room; state.type = 'All'; renderShop(); }));
-  chipsEl.addEventListener('click', e => { const c = e.target.closest('[data-type]'); if (c) { state.type = c.dataset.type; renderShop(); } });
-  $('[data-sort]').addEventListener('change', e => { state.sort = e.target.value; renderShop(); });
-  document.addEventListener('click', e => {
-    const l = e.target.closest('[data-room-link]');
-    if (l) { state.room = l.dataset.roomLink; state.type = 'All'; renderShop(); }
-  });
-  renderShop();
 
   /* ---------- overlays ---------- */
   const scrim = $('[data-scrim]');
@@ -181,7 +253,7 @@
   }
   document.addEventListener('click', e => {
     const o = e.target.closest('[data-open]'); if (o) { e.preventDefault(); open(o.dataset.open); return; }
-    if (e.target.closest('[data-close]')) close();
+    if (e.target.closest('[data-close]')) close(true);
     else if (e.target.classList.contains('modal')) close();
   });
   scrim.addEventListener('click', () => close());
@@ -202,7 +274,7 @@
           ${p.images.length > 1 ? `<div class="quick__thumbs">${p.images.map((s, i) => `<button class="${i ? '' : 'is-active'}" data-qthumb="${s}" aria-label="View image ${i + 1}"><img src="${s}" alt=""></button>`).join('')}</div>` : ''}
         </div>
         <div class="quick__info">
-          <p class="eyebrow">${esc(p.room === 'Living' ? 'Living Room' : p.room === 'Dining' ? 'Dining Room' : 'Bedroom')} · ${esc(p.type)}</p>
+          <p class="eyebrow">${esc(ROOM_LABEL[p.room])} · ${esc(p.type)}</p>
           <h2>${esc(p.name)}</h2>
           ${priceHTML(p)}
           <p>${esc(p.desc)}</p>
@@ -239,7 +311,7 @@
     const body = $('[data-cart-items]'), foot = $('[data-cart-foot]');
     if (!cart.length) {
       body.innerHTML = `<div class="drawer-empty"><svg><use href="#i-bag"/></svg><p>Your cart is empty.</p></div>`;
-      foot.innerHTML = `<a href="#shop" class="btn btn--dark btn--block" data-close>Browse the shop</a>`; return;
+      foot.innerHTML = `<a href="shop.html" class="btn btn--dark btn--block">Browse the shop</a>`; return;
     }
     body.innerHTML = cart.map(l => { const p = byId[l.id]; return `
       <div class="line">
@@ -298,9 +370,9 @@
 
   function updateBadges() {
     const c = cart.reduce((s, l) => s + l.qty, 0);
-    [['cart', c], ['wish', wish.length]].forEach(([k, n]) => { const b = $(`[data-count="${k}"]`); b.textContent = n; b.classList.toggle('is-on', n > 0); });
+    [['cart', c], ['wish', wish.length]].forEach(([k, n]) => { const b = $(`[data-count="${k}"]`); if (!b) return; b.textContent = n; b.classList.toggle('is-on', n > 0); });
   }
-  function bump(k) { const b = $(`[data-count="${k}"]`); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
+  function bump(k) { const b = $(`[data-count="${k}"]`); if (!b) return; b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
   updateBadges();
 
   function flyFrom(img, p) {
@@ -321,7 +393,7 @@
   const toastEl = $('[data-toast]'); let toastT;
   function toast(p, msg) {
     toastEl.innerHTML = p ? `<img src="${p.images[0]}" alt=""><span><b>${esc(p.name)}</b> ${msg}</span><button data-open="cart">View</button>` : `<span>${msg}</span>`;
-    if (!p) toastEl.style.paddingLeft = '18px'; else toastEl.style.paddingLeft = '';
+    toastEl.style.paddingLeft = p ? '' : '18px';
     toastEl.classList.add('is-on'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('is-on'), 3200);
   }
 
@@ -347,21 +419,11 @@
     if (openEl && openEl.id === 'promo') close();
     toast(null, 'Thank you — you’re on the list. Watch your inbox for your 10% code.');
   }));
-  if (!store.get('promo', null)) setTimeout(() => { if (!openEl) { open('promo'); store.set('promo', 'seen'); } }, 12000);
+  if (document.body.dataset.page === 'home' && !store.get('promo', null)) setTimeout(() => { if (!openEl) { open('promo'); store.set('promo', 'seen'); } }, 12000);
 
-  /* ---------- reveal / parallax / countup ---------- */
+  /* ---------- reveal / parallax ---------- */
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { threshold: .12, rootMargin: '0px 0px -40px 0px' });
   $$('.reveal').forEach(el => io.observe(el));
-
-  const counters = new IntersectionObserver(es => es.forEach(e => {
-    if (!e.isIntersecting) return; counters.unobserve(e.target);
-    const el = e.target, end = +el.dataset.countup, start = end > 1000 ? end - 30 : 0, t0 = performance.now(), dur = 1400;
-    if (reduceMotion) return;
-    const tick = t => { const k = Math.min(1, (t - t0) / dur), v = Math.round(start + (end - start) * (1 - Math.pow(1 - k, 3))); el.textContent = v; if (k < 1) requestAnimationFrame(tick); };
-    requestAnimationFrame(tick);
-  }), { threshold: .6 });
-  $$('[data-countup]').forEach(el => counters.observe(el));
-  const pieces = $('[data-countup="35"]'); if (pieces) { pieces.dataset.countup = PRODUCTS.length; pieces.textContent = PRODUCTS.length; }
 
   if (!reduceMotion) {
     const par = $$('[data-parallax]'); let ticking = false;

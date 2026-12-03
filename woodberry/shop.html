@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shop — Woodberry Limited</title>
+  <meta name="description" content="Shop handcrafted mahogany sofas, chairs, dining sets, beds and storage from Woodberry Limited, Nairobi.">
+  <meta name="theme-color" content="#2e2119">
+  <link rel="icon" href="assets/img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="shop">
+<script src="assets/js/layout.js"></script>
+
+<main>
+  <section class="pagehead" data-pagehead>
+    <img src="assets/img/curated.webp" alt="" data-pagehead-img>
+    <div class="container pagehead__inner">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="shop.html">Shop</a><span data-crumb></span></nav>
+      <h1 data-shop-title>The Woodberry shop</h1>
+      <p data-shop-sub>Thoughtfully selected pieces that blend beauty, quality and timeless style.</p>
+    </div>
+  </section>
+
+  <section class="section section--tight shop" id="shop">
+    <div class="container">
+      <div class="toolbar">
+        <div class="tabs" role="tablist" aria-label="Room">
+          <button role="tab" class="tab is-active" data-room="All">All</button>
+          <button role="tab" class="tab" data-room="Living">Living Room</button>
+          <button role="tab" class="tab" data-room="Dining">Dining Room</button>
+          <button role="tab" class="tab" data-room="Bedroom">Bedroom</button>
+        </div>
+        <label class="select"><span class="sr-only">Sort</span>
+          <select data-sort>
+            <option value="featured">Featured</option>
+            <option value="az">Name A–Z</option>
+            <option value="za">Name Z–A</option>
+            <option value="price">Priced items first</option>
+          </select>
+        </label>
+      </div>
+      <div class="chips" data-chips aria-label="Filter by type"></div>
+      <p class="results" data-results aria-live="polite"></p>
+      <div class="grid" data-grid></div>
+    </div>
+  </section>
+
+  <section class="section promise">
+    <div class="container">
+      <div class="promise__frame">
+        <p class="promise__lead">Can't find what you're looking for? Visit our showroom or chat with us.</p>
+        <div class="promise__item"><svg><use href="#i-pin"/></svg><h3>Kilimani Mall</h3><p>Tigoni Rd, Ground Floor. Mon – Sat 9am – 7pm, Sun 10am – 3pm.</p></div>
+        <div class="promise__item"><svg><use href="#i-wa"/></svg><h3>WhatsApp</h3><p><a href="https://wa.me/254701000900" target="_blank" rel="noopener">+254 701 000 900</a> for prices, fabrics and custom sizes.</p></div>
+        <div class="promise__item"><svg><use href="#i-truck"/></svg><h3>Free delivery</h3><p>On all orders, with a 10-year warranty on every piece.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="assets/js/products.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
